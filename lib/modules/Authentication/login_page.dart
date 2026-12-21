@@ -1,13 +1,15 @@
+import 'package:bizsoft_frontend_framework/modules/Authentication/signup_page.dart';
 import 'package:flutter/material.dart';
+
 
 class UserLoginPage extends StatefulWidget {
   final Future<void> Function(String username, String password) onLogin;
-  final VoidCallback onSignUp;
+  final Future<void> Function(CustomerSignupDetails details) onRegister;
 
   const UserLoginPage({
     super.key,
     required this.onLogin,
-    required this.onSignUp,
+    required this.onRegister,
   });
 
   @override
@@ -15,18 +17,17 @@ class UserLoginPage extends StatefulWidget {
 }
 
 class _UserLoginPageState extends State<UserLoginPage> {
-  final _formKey = GlobalKey<FormState>();
+  static const primary = Color(0xFF145DA0);
+  static const darkBlue = Color(0xFF102A43);
+  static const background = Color(0xFFF3F7FC);
 
+  final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool _hidePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
-
-  static const primary = Color(0xFF145DA0);
-  static const darkBlue = Color(0xFF102A43);
-  static const background = Color(0xFFF3F7FC);
 
   @override
   void dispose() {
@@ -36,7 +37,9 @@ class _UserLoginPageState extends State<UserLoginPage> {
   }
 
   Future<void> _login() async {
-    if (_isLoading || !_formKey.currentState!.validate()) return;
+    if (_isLoading || !_formKey.currentState!.validate()) {
+      return;
+    }
 
     FocusScope.of(context).unfocus();
 
@@ -63,6 +66,19 @@ class _UserLoginPageState extends State<UserLoginPage> {
     }
   }
 
+  void _openSignUp() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (signupContext) => UserSignupPage(
+          onSignUp: widget.onRegister,
+          onLogin: () {
+            Navigator.of(signupContext).pop();
+          },
+        ),
+      ),
+    );
+  }
+
   InputDecoration _decoration({
     required String label,
     required String hint,
@@ -82,97 +98,29 @@ class _UserLoginPageState extends State<UserLoginPage> {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFD9E3EE)),
+        borderSide: const BorderSide(
+          color: Color(0xFFD9E3EE),
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFD9E3EE)),
+        borderSide: const BorderSide(
+          color: Color(0xFFD9E3EE),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: primary, width: 2),
-      ),
-    );
-  }
-
-  Widget _brandPanel() {
-    return Container(
-      padding: const EdgeInsets.all(36),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFF102A43),
-            Color(0xFF145DA0),
-            Color(0xFF2878BF),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        borderSide: const BorderSide(
+          color: primary,
+          width: 2,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Icon(
-              Icons.inventory_2_rounded,
-              size: 34,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 28),
-          const Text(
-            'Material Market',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              letterSpacing: -1,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Find materials, compare products and manage your orders in one place.',
-            style: TextStyle(
-              fontSize: 17,
-              height: 1.6,
-              color: Color(0xFFDCEBFA),
-            ),
-          ),
-          const SizedBox(height: 32),
-          _feature(Icons.shopping_bag_outlined, 'Browse materials'),
-          const SizedBox(height: 18),
-          _feature(Icons.shopping_cart_outlined, 'Manage your cart'),
-          const SizedBox(height: 18),
-          _feature(Icons.receipt_long_outlined, 'Track your orders'),
-        ],
-      ),
-    );
-  }
-
-  Widget _feature(IconData icon, String title) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.white, size: 23),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(
+          color: Colors.red,
         ),
-      ],
+      ),
     );
   }
 
@@ -180,9 +128,11 @@ class _UserLoginPageState extends State<UserLoginPage> {
     return Form(
       key: _formKey,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
+          
+          const SizedBox(height: 24),
           const Text(
             'Welcome back',
             style: TextStyle(
@@ -201,12 +151,13 @@ class _UserLoginPageState extends State<UserLoginPage> {
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 28),
+
+          // Username
           TextFormField(
             controller: _usernameController,
             enabled: !_isLoading,
             textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.username],
             decoration: _decoration(
               label: 'Username',
               hint: 'Enter your username',
@@ -219,12 +170,14 @@ class _UserLoginPageState extends State<UserLoginPage> {
               return null;
             },
           ),
+
           const SizedBox(height: 18),
+
+          // Password
           TextFormField(
             controller: _passwordController,
             enabled: !_isLoading,
             obscureText: _hidePassword,
-            autofillHints: const [AutofillHints.password],
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _login(),
             decoration: _decoration(
@@ -254,6 +207,8 @@ class _UserLoginPageState extends State<UserLoginPage> {
               return null;
             },
           ),
+
+          // Error message
           if (_errorMessage != null) ...[
             const SizedBox(height: 16),
             Container(
@@ -264,11 +219,16 @@ class _UserLoginPageState extends State<UserLoginPage> {
               ),
               child: Text(
                 _errorMessage!,
-                style: const TextStyle(color: Color(0xFFB71C1C)),
+                style: const TextStyle(
+                  color: Color(0xFFB71C1C),
+                ),
               ),
             ),
           ],
+
           const SizedBox(height: 26),
+
+          // Login button
           SizedBox(
             height: 56,
             child: ElevatedButton(
@@ -301,22 +261,30 @@ class _UserLoginPageState extends State<UserLoginPage> {
                           ),
                         ),
                         SizedBox(width: 10),
-                        Icon(Icons.arrow_forward_rounded, size: 20),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 20,
+                        ),
                       ],
                     ),
             ),
           ),
-          const SizedBox(height: 26),
+
+          const SizedBox(height: 24),
+
+          // Signup navigation
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Text(
                 "Don't have an account?",
-                style: TextStyle(color: Color(0xFF627D98)),
+                style: TextStyle(
+                  color: Color(0xFF627D98),
+                ),
               ),
               TextButton(
-                onPressed: _isLoading ? null : widget.onSignUp,
+                onPressed: _isLoading ? null : _openSignUp,
                 child: const Text(
                   'Sign up',
                   style: TextStyle(
@@ -332,24 +300,6 @@ class _UserLoginPageState extends State<UserLoginPage> {
       ),
     );
   }
-
-  @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: background,
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: _formCard(),
-          ),
-        ),
-      ),
-    ),
-  );
-}
 
   Widget _formCard() {
     return Container(
@@ -368,4 +318,34 @@ Widget build(BuildContext context) {
       child: _loginForm(),
     );
   }
+
+  @override
+Widget build(BuildContext context) {
+  return Scaffold(
+    backgroundColor: background,
+    body: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth = constraints.maxWidth > 440
+                ? 440.0
+                : constraints.maxWidth;
+
+            return Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.center,
+                child: SizedBox(
+                  width: cardWidth,
+                  child: _formCard(),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
 }

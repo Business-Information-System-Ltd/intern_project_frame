@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../dto/user_dto.dart';
@@ -14,6 +14,28 @@ class UserApiService {
     required this.baseUrl,
   });
 
+  // Customer signup
+  Future<UserDto> register(Map<String, dynamic> data) async {
+    final response = await client.post(
+      Uri.parse('$baseUrl/users/register/'),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(data),
+    );
+debugPrint('Signup status: ${response.statusCode}');
+    if (response.statusCode == 201) {
+      return UserDto.fromJson(
+        jsonDecode(response.body) as Map<String, dynamic>,
+      );
+    }
+
+    throw Exception(
+      'Registration failed (${response.statusCode}): ${response.body}',
+    );
+  }
+
+  // Get customer profile
   Future<UserDto> getProfile() async {
     final response = await client.get(
       Uri.parse('$baseUrl/users/me/'),
@@ -25,9 +47,12 @@ class UserApiService {
       );
     }
 
-    throw Exception('Failed to load profile (${response.statusCode})');
+    throw Exception(
+      'Failed to load profile (${response.statusCode})',
+    );
   }
 
+  // Update customer profile
   Future<UserDto> updateProfile(
     UserUpdateRequest request,
   ) async {
@@ -45,6 +70,8 @@ class UserApiService {
       );
     }
 
-    throw Exception('Failed to update profile (${response.statusCode})');
+    throw Exception(
+      'Failed to update profile (${response.statusCode})',
+    );
   }
 }
