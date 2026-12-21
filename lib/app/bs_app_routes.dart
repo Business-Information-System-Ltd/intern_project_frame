@@ -48,31 +48,33 @@ class BsAppRoutes {
               path: '/',
               builder: (context, state) => const SampleHomePage(),
             ),
-            GoRoute(
-              name: BsRouteNames.sampleMasterList,
-              path: '/sample/master-list',
-              builder: (context, state) => const SampleMasterListPage(),
-            ),
-            GoRoute(
-              name: BsRouteNames.sampleMasterForm,
-              path: '/sample/master-form',
-              builder: (context, state) => const SampleMasterFormPage(),
-            ),
-            GoRoute(
-              name: BsRouteNames.sampleLookup,
-              path: '/sample/lookup',
-              builder: (context, state) => const SampleLookupPage(),
-            ),
-            GoRoute(
-              name: BsRouteNames.sampleReport,
-              path: '/sample/report',
-              builder: (context, state) => const SampleReportPage(),
-            ),
-            GoRoute(
-              name: BsRouteNames.sampleMaterialWidgets,
-              path: '/sample/material-widgets',
-              builder: (context, state) => const MaterialWidgetsGalleryPage(),
-            ),
+            // GoRoute(
+            //   name: BsRouteNames.sampleMasterList,
+            //   path: '/sample/master-list',
+            //   builder: (context, state) => const SampleMasterListPage(),
+            // ),
+            // GoRoute(
+            //   name: BsRouteNames.sampleMasterForm,
+            //   path: '/sample/master-form',
+            //   builder: (context, state) => const SampleMasterFormPage(),
+            // ),
+            // GoRoute(
+            //   name: BsRouteNames.sampleLookup,
+            //   path: '/sample/lookup',
+            //   builder: (context, state) => const SampleLookupPage(),
+            // ),
+            // GoRoute(
+            //   name: BsRouteNames.sampleReport,
+            //   path: '/sample/report',
+            //   builder: (context, state) => const SampleReportPage(),
+            // ),
+            // GoRoute(
+            //   name: BsRouteNames.sampleMaterialWidgets,
+            //   path: '/sample/material-widgets',
+            //   builder: (context, state) => const MaterialWidgetsGalleryPage(),
+            // ),
+
+            
            
             
             
