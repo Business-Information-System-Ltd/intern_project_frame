@@ -17,6 +17,7 @@
 ===============================================================================
 */
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../modules/settings/settings_profile_page.dart';
 import '../modules/settings/settings_system_page.dart';
@@ -29,17 +30,40 @@ import '../sample/sample_report_page.dart';
 import '../shared/layout/bs_app_shell.dart';
 import 'bs_route_names.dart';
 
+import '../modules/User/presentation/page/login_page.dart';
+import '../modules/User/data/mapper/user_provider.dart';
+
 class BsAppRoutes {
   const BsAppRoutes._();
 
   static GoRouter createRouter() {
     return GoRouter(
-      initialLocation: '/',
+      initialLocation: '/login',
       redirect: (context, state) {
         // Add authentication redirect here later.
         return null;
       },
       routes: [
+        GoRoute(
+  name: 'login',
+  path: '/login',
+  builder: (context, state) {
+    return Consumer(
+      builder: (context, ref, child) {
+        final userApi = ref.read(userApiServiceProvider);
+
+        return UserLoginPage(
+          onLogin: (username, password) async {
+            await userApi.login(username, password);
+          },
+          onRegister: (details) async {
+            await userApi.register(details.toJson());
+          },
+        );
+      },
+    );
+  },
+),
         ShellRoute(
           builder: (context, state, child) => BsAppShell(child: child),
           routes: [
@@ -48,31 +72,31 @@ class BsAppRoutes {
               path: '/',
               builder: (context, state) => const SampleHomePage(),
             ),
-            // GoRoute(
-            //   name: BsRouteNames.sampleMasterList,
-            //   path: '/sample/master-list',
-            //   builder: (context, state) => const SampleMasterListPage(),
-            // ),
-            // GoRoute(
-            //   name: BsRouteNames.sampleMasterForm,
-            //   path: '/sample/master-form',
-            //   builder: (context, state) => const SampleMasterFormPage(),
-            // ),
-            // GoRoute(
-            //   name: BsRouteNames.sampleLookup,
-            //   path: '/sample/lookup',
-            //   builder: (context, state) => const SampleLookupPage(),
-            // ),
-            // GoRoute(
-            //   name: BsRouteNames.sampleReport,
-            //   path: '/sample/report',
-            //   builder: (context, state) => const SampleReportPage(),
-            // ),
-            // GoRoute(
-            //   name: BsRouteNames.sampleMaterialWidgets,
-            //   path: '/sample/material-widgets',
-            //   builder: (context, state) => const MaterialWidgetsGalleryPage(),
-            // ),
+            GoRoute(
+              name: BsRouteNames.sampleMasterList,
+              path: '/sample/master-list',
+              builder: (context, state) => const SampleMasterListPage(),
+            ),
+            GoRoute(
+              name: BsRouteNames.sampleMasterForm,
+              path: '/sample/master-form',
+              builder: (context, state) => const SampleMasterFormPage(),
+            ),
+            GoRoute(
+              name: BsRouteNames.sampleLookup,
+              path: '/sample/lookup',
+              builder: (context, state) => const SampleLookupPage(),
+            ),
+            GoRoute(
+              name: BsRouteNames.sampleReport,
+              path: '/sample/report',
+              builder: (context, state) => const SampleReportPage(),
+            ),
+            GoRoute(
+              name: BsRouteNames.sampleMaterialWidgets,
+              path: '/sample/material-widgets',
+              builder: (context, state) => const MaterialWidgetsGalleryPage(),
+            ),
 
             
            
