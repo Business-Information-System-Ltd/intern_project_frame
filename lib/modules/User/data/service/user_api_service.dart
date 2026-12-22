@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -14,6 +15,35 @@ class UserApiService {
     required this.baseUrl,
   });
 
+  // User login
+  // No Authorization header is required for login.
+  Future<Map<String, dynamic>> login(
+    String username,
+    String password,
+  ) async {
+    final response = await client.post(
+      Uri.parse('$baseUrl/login/'),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'username': username,
+        'password': password,
+      }),
+    );
+
+    debugPrint('Login status: ${response.statusCode}');
+    debugPrint('Login response: ${response.body}');
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    }
+
+    throw Exception(
+      'Login failed (${response.statusCode}): ${response.body}',
+    );
+  }
+
   // Customer signup
   Future<UserDto> register(Map<String, dynamic> data) async {
     final response = await client.post(
@@ -23,7 +53,9 @@ class UserApiService {
       },
       body: jsonEncode(data),
     );
-debugPrint('Signup status: ${response.statusCode}');
+
+    debugPrint('Signup status: ${response.statusCode}');
+
     if (response.statusCode == 201) {
       return UserDto.fromJson(
         jsonDecode(response.body) as Map<String, dynamic>,

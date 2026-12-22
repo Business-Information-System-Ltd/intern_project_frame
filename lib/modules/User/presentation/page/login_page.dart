@@ -1,6 +1,8 @@
+
+import 'package:bizsoft_frontend_framework/app/bs_route_names.dart';
 import 'package:bizsoft_frontend_framework/modules/Authentication/signup_page.dart';
 import 'package:flutter/material.dart';
-
+import 'package:go_router/go_router.dart';
 
 class UserLoginPage extends StatefulWidget {
   final Future<void> Function(String username, String password) onLogin;
@@ -36,6 +38,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
     super.dispose();
   }
 
+  // Login function
   Future<void> _login() async {
     if (_isLoading || !_formKey.currentState!.validate()) {
       return;
@@ -49,23 +52,52 @@ class _UserLoginPageState extends State<UserLoginPage> {
     });
 
     try {
+      // Call Django login API through the parent callback
       await widget.onLogin(
         _usernameController.text.trim(),
         _passwordController.text,
       );
-    } catch (_) {
+
+      if (!mounted) return;
+
+      // Navigate after successful login
+      context.goNamed(BsRouteNames.home);
+    } catch (e) {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Unable to log in. Please try again.';
+        _errorMessage = _getErrorMessage(e);
       });
     } finally {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _isLoading = false;
+        });
       }
     }
   }
 
+  // Extract readable error message
+  String _getErrorMessage(Object error) {
+    final message = error.toString();
+
+    if (message.contains('Invalid username or password')) {
+      return 'Incorrect username or password.';
+    }
+
+    if (message.contains('inactive')) {
+      return 'Your account is inactive. Please contact support.';
+    }
+
+    if (message.contains('SocketException') ||
+        message.contains('Connection refused')) {
+      return 'Cannot connect to the server. Please check your connection.';
+    }
+
+    return 'Unable to log in. Please check your username and password.';
+  }
+
+  // Open signup page
   void _openSignUp() {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -79,6 +111,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
     );
   }
 
+  // Text field decoration
   InputDecoration _decoration({
     required String label,
     required String hint,
@@ -124,6 +157,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
     );
   }
 
+  // Login form
   Widget _loginForm() {
     return Form(
       key: _formKey,
@@ -131,8 +165,8 @@ class _UserLoginPageState extends State<UserLoginPage> {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          
           const SizedBox(height: 24),
+
           const Text(
             'Welcome back',
             style: TextStyle(
@@ -142,7 +176,9 @@ class _UserLoginPageState extends State<UserLoginPage> {
               letterSpacing: -1.2,
             ),
           ),
+
           const SizedBox(height: 8),
+
           const Text(
             'Log in to your customer account to continue.',
             style: TextStyle(
@@ -150,7 +186,9 @@ class _UserLoginPageState extends State<UserLoginPage> {
               fontSize: 16,
               height: 1.5,
             ),
+            textAlign: TextAlign.center,
           ),
+
           const SizedBox(height: 28),
 
           // Username
@@ -211,17 +249,30 @@ class _UserLoginPageState extends State<UserLoginPage> {
           // Error message
           if (_errorMessage != null) ...[
             const SizedBox(height: 16),
+
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFEBEE),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                _errorMessage!,
-                style: const TextStyle(
-                  color: Color(0xFFB71C1C),
-                ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: Color(0xFFB71C1C),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _errorMessage!,
+                      style: const TextStyle(
+                        color: Color(0xFFB71C1C),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -231,11 +282,13 @@ class _UserLoginPageState extends State<UserLoginPage> {
           // Login button
           SizedBox(
             height: 56,
+            width: double.infinity,
             child: ElevatedButton(
               onPressed: _isLoading ? null : _login,
               style: ElevatedButton.styleFrom(
                 backgroundColor: primary,
                 foregroundColor: Colors.white,
+                disabledBackgroundColor: primary.withOpacity(0.6),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -301,6 +354,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
     );
   }
 
+  // Login card
   Widget _formCard() {
     return Container(
       padding: const EdgeInsets.all(28),
@@ -320,32 +374,30 @@ class _UserLoginPageState extends State<UserLoginPage> {
   }
 
   @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: background,
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final cardWidth = constraints.maxWidth > 440
-                ? 440.0
-                : constraints.maxWidth;
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final cardWidth = constraints.maxWidth > 440
+                  ? 440.0
+                  : constraints.maxWidth;
 
-            return Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: cardWidth,
-                  child: _formCard(),
+              return Center(
+                child: SingleChildScrollView(
+                  child: SizedBox(
+                    width: cardWidth,
+                    child: _formCard(),
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
