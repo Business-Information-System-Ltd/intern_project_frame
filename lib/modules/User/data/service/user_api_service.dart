@@ -31,7 +31,7 @@ class UserApiService {
     String password,
   ) async {
     final response = await client.post(
-      Uri.parse('$baseUrl/users/login/'),
+      Uri.parse('$baseUrl/login/'),
       headers: {
         'Content-Type': 'application/json',
       },
