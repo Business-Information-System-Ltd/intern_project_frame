@@ -27,7 +27,7 @@ class UserApiService {
   // ============================================================
 
   Future<Map<String, dynamic>> login(
-    String username,
+    String email,
     String password,
   ) async {
     final response = await client.post(
@@ -36,7 +36,7 @@ class UserApiService {
         'Content-Type': 'application/json',
       },
       body: jsonEncode({
-        'username': username,
+        'email': email,
         'password': password,
       }),
     );
