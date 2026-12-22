@@ -1,70 +1,326 @@
-/*
-===============================================================================
- BizSoft Frontend Framework
-===============================================================================
+import 'dart:convert';
 
- File Name    : bs_user_menu.dart
- Purpose      : Header current user menu widget.
- Company      : BizSoft Systems
- Created By   : BizSoft Frontend Framework Team
-
- Notes        :
- - This is a common framework widget or source file.
- - Do not add FAR, HR, Partner, or module-specific business logic here unless this file is inside a module folder.
- - Use Theme.of(context) to support future theme changes where UI styling is needed.
- - Business screens should use BizSoft reusable widgets instead of raw Flutter widgets.
-
-===============================================================================
-*/
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/auth/bs_permission_provider.dart';
-import '../../core/footer/bs_footer_message_provider.dart';
+// Read logged-in user information.
+final bsLoggedInUserProvider =
+    FutureProvider<Map<String, dynamic>?>((ref) async {
+  final prefs = await SharedPreferences.getInstance();
+
+  final customerJson = prefs.getString('customer_data');
+
+  if (customerJson == null || customerJson.isEmpty) {
+    return null;
+  }
+
+  try {
+    final decoded = jsonDecode(customerJson);
+
+    if (decoded is Map) {
+      return Map<String, dynamic>.from(decoded);
+    }
+
+    return null;
+  } catch (_) {
+    return null;
+  }
+});
 
 class BsUserMenu extends ConsumerWidget {
   const BsUserMenu({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(bsCurrentUserProvider);
-    return PopupMenuButton<String>(
-      tooltip: 'User menu',
-      offset: const Offset(0, 44),
-      onSelected: (value) => ref.read(bsFooterMessageProvider.notifier).showInfo('$value selected'),
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          enabled: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(user.displayName, style: Theme.of(context).textTheme.titleSmall),
-              Text(user.roles.join(', '), style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-        const PopupMenuDivider(),
-        const PopupMenuItem(value: 'Profile', child: Text('Profile')),
-        const PopupMenuItem(value: 'Change Password', child: Text('Change Password')),
-        const PopupMenuItem(value: 'Preferences', child: Text('Preferences')),
-        const PopupMenuDivider(),
-        const PopupMenuItem(value: 'Sign out', child: Text('Sign out')),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircleAvatar(radius: 13, child: Icon(Icons.person_outline, size: 17)),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 150),
-              child: Text(user.displayName, overflow: TextOverflow.ellipsis),
-            ),
-            const Icon(Icons.keyboard_arrow_down, size: 18),
-          ],
+    final userAsync = ref.watch(bsLoggedInUserProvider);
+
+    return userAsync.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12),
+        child: SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
         ),
       ),
+
+      error: (error, stack) => _buildGuestMenu(),
+
+      data: (user) {
+        if (user == null) {
+          return _buildGuestMenu();
+        }
+
+        final name = _getValue(
+        user,
+      ['full_name'],
+       'User',
+      );
+
+        final email = _getValue(
+          user,
+          ['email'],
+          'No email',
+        );
+
+        final role = _getValue(
+          user,
+          ['role'],
+          'User',
+        );
+
+        // Get first letter of logged-in user's name.
+        final String firstLetter = name.trim().isNotEmpty
+            ? name.trim()[0].toUpperCase()
+            : 'U';
+
+        return PopupMenuButton<String>(
+          tooltip: 'User menu',
+          offset: const Offset(0, 44),
+
+          onSelected: (value) async {
+            switch (value) {
+              case 'Profile':
+                context.go('/settings/profile');
+                break;
+
+              case 'Change Password':
+                context.go('/settings/change-password');
+                break;
+
+              case 'Preferences':
+                context.go('/settings/system');
+                break;
+
+              case 'Sign Out':
+                await _signOut(context, ref);
+                break;
+            }
+          },
+
+          itemBuilder: (context) => [
+            // USER INFORMATION
+            PopupMenuItem<String>(
+              enabled: false,
+              child: SizedBox(
+                width: 230,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      email,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Role: $role',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const PopupMenuDivider(),
+
+            // PROFILE
+            const PopupMenuItem<String>(
+              value: 'Profile',
+              child: Row(
+                children: [
+                  Icon(Icons.person_outline, size: 20),
+                  SizedBox(width: 10),
+                  Text('Profile'),
+                ],
+              ),
+            ),
+
+            // CHANGE PASSWORD
+            const PopupMenuItem<String>(
+              value: 'Change Password',
+              child: Row(
+                children: [
+                  Icon(Icons.lock_outline, size: 20),
+                  SizedBox(width: 10),
+                  Text('Change Password'),
+                ],
+              ),
+            ),
+
+            // PREFERENCES
+            const PopupMenuItem<String>(
+              value: 'Preferences',
+              child: Row(
+                children: [
+                  Icon(Icons.settings_outlined, size: 20),
+                  SizedBox(width: 10),
+                  Text('Preferences'),
+                ],
+              ),
+            ),
+
+            const PopupMenuDivider(),
+
+            // SIGN OUT
+            const PopupMenuItem<String>(
+              value: 'Sign Out',
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.logout,
+                    size: 20,
+                    color: Colors.red,
+                  ),
+                  SizedBox(width: 10),
+                  Text(
+                    'Sign Out',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // MENU BUTTON
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // USER NAME FIRST LETTER LOGO
+                CircleAvatar(
+                  radius: 15,
+                  backgroundColor: const Color(0xFF0D6EFD),
+                  child: Text(
+                    firstLetter,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 8),
+
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Text(
+                    name,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+
+                const Icon(
+                  Icons.keyboard_arrow_down,
+                  size: 18,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
+  }
+
+  String _getValue(
+    Map<String, dynamic> user,
+    List<String> keys,
+    String defaultValue,
+  ) {
+    for (final key in keys) {
+      final value = user[key];
+
+      if (value != null && value.toString().trim().isNotEmpty) {
+        return value.toString().trim();
+      }
+    }
+
+    return defaultValue;
+  }
+
+  // GUEST MENU
+  Widget _buildGuestMenu() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(
+            radius: 15,
+            backgroundColor: Color(0xFF0D6EFD),
+            child: Text(
+              'G',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          SizedBox(width: 8),
+          Text('Guest'),
+        ],
+      ),
+    );
+  }
+
+  // SIGN OUT
+  Future<void> _signOut(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Sign out'),
+          content: const Text(
+            'Are you sure you want to sign out?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text(
+                'Sign out',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.remove('customer_auth_token');
+    await prefs.remove('customer_data');
+
+    ref.invalidate(bsLoggedInUserProvider);
+
+    if (!context.mounted) {
+      return;
+    }
+
+    context.go('/login');
   }
 }
