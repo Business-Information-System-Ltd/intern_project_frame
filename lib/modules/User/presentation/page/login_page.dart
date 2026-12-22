@@ -24,7 +24,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
   static const background = Color(0xFFF3F7FC);
 
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool _hidePassword = true;
@@ -33,7 +33,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -54,7 +54,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
     try {
       // Call Django login API through the parent callback
       await widget.onLogin(
-        _usernameController.text.trim(),
+        _emailController.text.trim(),
         _passwordController.text,
       );
 
@@ -193,17 +193,17 @@ class _UserLoginPageState extends State<UserLoginPage> {
 
           // Username
           TextFormField(
-            controller: _usernameController,
+            controller: _emailController,
             enabled: !_isLoading,
             textInputAction: TextInputAction.next,
             decoration: _decoration(
-              label: 'Username',
-              hint: 'Enter your username',
+              label: 'Email',
+              hint: 'Enter your email',
               icon: Icons.person_outline,
             ),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'Please enter your username';
+                return 'Please enter your email';
               }
               return null;
             },
