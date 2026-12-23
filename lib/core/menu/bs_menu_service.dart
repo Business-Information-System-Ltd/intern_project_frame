@@ -31,6 +31,12 @@ class BsMenuService {
         icon: Icons.dashboard_outlined,
         permissionCode: 'DASHBOARD.VIEW',
       ),
+      // New Products Menu
+      BsMenuItem(
+        title: 'Products',
+        routePath: '/products',
+        icon: Icons.shopping_bag_outlined,
+      ),
       BsMenuItem(
         title: 'Common Setup',
         routePath: '/common/branches',

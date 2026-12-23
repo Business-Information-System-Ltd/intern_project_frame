@@ -99,18 +99,12 @@
 //               builder: (context, state) => const MaterialWidgetsGalleryPage(),
 //             ),
 
-            
-           
-            
-            
-           
-       
 //             GoRoute(
 //               name: BsRouteNames.settingsProfile,
 //               path: '/settings/profile',
 //               builder: (context, state) => const SettingsProfilePage(),
 //             ),
-            
+
 //             GoRoute(
 //               name: BsRouteNames.settingsSystem,
 //               path: '/settings/system',
@@ -126,9 +120,6 @@
 //   }
 // }
 
-
-
-
 /*
 ===============================================================================
 BizSoft Frontend Framework
@@ -137,6 +128,7 @@ Purpose   : GoRouter setup with BizSoft ERP shell integration.
 ===============================================================================
 */
 
+import 'package:bizsoft_frontend_framework/modules/products/presentation/page/product_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -271,6 +263,14 @@ class BsAppRoutes {
                 return const SettingsSystemPage();
               },
             ),
+
+            GoRoute(
+              name: BsRouteNames.productList,
+              path: '/products',
+              builder: (context, state) {
+                return const ProductListPage();
+              },
+            ),
           ],
         ),
       ],
@@ -279,9 +279,7 @@ class BsAppRoutes {
       errorBuilder: (context, state) {
         return Scaffold(
           body: Center(
-            child: Text(
-              state.error?.toString() ?? 'Page not found',
-            ),
+            child: Text(state.error?.toString() ?? 'Page not found'),
           ),
         );
       },

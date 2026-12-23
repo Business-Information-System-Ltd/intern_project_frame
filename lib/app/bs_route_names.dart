@@ -40,4 +40,5 @@ class BsRouteNames {
   static const farAssetRegisterReport = 'farAssetRegisterReport';
   static const settingsProfile = 'settingsProfile';
   static const settingsSystem = 'settingsSystem';
+  static const productList = 'productList';
 }

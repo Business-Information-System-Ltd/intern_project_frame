@@ -27,10 +27,8 @@ class ProductDto {
       categoryName: json['category_name'] as String,
       shopName: json['shop_name'] as String,
       price: json['price'].toString(),
-      availableQuantity: double.parse(
-        json['available_quantity'].toString(),
-      ),
-      productImg: json['product_img'] as String?,
+      availableQuantity: double.parse(json['available_quantity'].toString()),
+      productImg: json['product_img']?.toString(),
     );
   }
 }
