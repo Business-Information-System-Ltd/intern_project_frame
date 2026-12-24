@@ -31,7 +31,115 @@ class BsMenuService {
         icon: Icons.dashboard_outlined,
         permissionCode: 'DASHBOARD.VIEW',
       ),
-     
+      // New Products Menu
+      BsMenuItem(
+        title: 'Products',
+        routePath: '/products',
+        icon: Icons.shopping_bag_outlined,
+      ),
+      BsMenuItem(
+        title: 'Common Setup',
+        routePath: '/common/branches',
+        icon: Icons.settings_applications_outlined,
+        moduleCode: 'COMMON',
+        children: <BsMenuItem>[
+          BsMenuItem(
+            title: 'Branch',
+            routePath: '/common/branches',
+            icon: Icons.account_tree_outlined,
+            permissionCode: 'COMMON.BRANCH.VIEW',
+          ),
+          BsMenuItem(
+            title: 'Department',
+            routePath: '/common/departments',
+            icon: Icons.groups_2_outlined,
+            permissionCode: 'COMMON.DEPARTMENT.VIEW',
+          ),
+          BsMenuItem(
+            title: 'Currency',
+            routePath: '/common/currencies',
+            icon: Icons.payments_outlined,
+            permissionCode: 'COMMON.CURRENCY.VIEW',
+          ),
+          BsMenuItem(
+            title: 'Partner Master',
+            routePath: '/partners',
+            icon: Icons.handshake_outlined,
+            permissionCode: 'COMMON.PARTNER.VIEW',
+          ),
+          BsMenuItem(
+            title: 'Supplier Entry',
+            routePath: '/suppliers',
+            icon: Icons.local_shipping_outlined,
+            permissionCode: 'COMMON.SUPPLIER.VIEW',
+          ),
+        ],
+      ),
+      BsMenuItem(
+        title: 'Samples',
+        routePath: '/sample/material-widgets',
+        icon: Icons.widgets_outlined,
+        children: <BsMenuItem>[
+          BsMenuItem(
+            title: 'Material Widgets',
+            routePath: '/sample/material-widgets',
+            icon: Icons.widgets_outlined,
+          ),
+          BsMenuItem(
+            title: 'Master Form',
+            routePath: '/sample/master-form',
+            icon: Icons.edit_note_outlined,
+          ),
+          BsMenuItem(
+            title: 'Master List',
+            routePath: '/sample/master-list',
+            icon: Icons.table_rows_outlined,
+          ),
+          BsMenuItem(
+            title: 'Lookup',
+            routePath: '/sample/lookup',
+            icon: Icons.search_outlined,
+          ),
+          BsMenuItem(
+            title: 'Report',
+            routePath: '/sample/report',
+            icon: Icons.assessment_outlined,
+          ),
+        ],
+      ),
+      BsMenuItem(
+        title: 'FAR',
+        routePath: '/far/assets',
+        icon: Icons.inventory_2_outlined,
+        moduleCode: 'FAR',
+        children: <BsMenuItem>[
+          BsMenuItem(
+            title: 'Asset Register',
+            routePath: '/far/assets',
+            icon: Icons.inventory_outlined,
+            permissionCode: 'FAR.ASSET.VIEW',
+          ),
+          BsMenuItem(
+            title: 'Asset Transactions',
+            routePath: '/far/transactions',
+            icon: Icons.swap_horiz_outlined,
+            permissionCode: 'FAR.TRANSACTION.VIEW',
+          ),
+        ],
+      ),
+      BsMenuItem(
+        title: 'Reports',
+        routePath: '/far/reports/asset-register',
+        icon: Icons.assessment_outlined,
+        children: <BsMenuItem>[
+          BsMenuItem(
+            title: 'Asset Register Report',
+            routePath: '/far/reports/asset-register',
+            icon: Icons.description_outlined,
+            permissionCode: 'FAR.REPORT.ASSET_REGISTER',
+          ),
+        ],
+      ),
       BsMenuItem(
         title: 'Settings',
         routePath: '/settings/profile',
