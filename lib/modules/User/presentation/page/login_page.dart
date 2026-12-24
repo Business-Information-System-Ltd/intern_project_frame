@@ -52,7 +52,6 @@ class _UserLoginPageState extends State<UserLoginPage> {
     });
 
     try {
-      // Call Django login API through the parent callback
       await widget.onLogin(
         _emailController.text.trim(),
         _passwordController.text,
@@ -60,7 +59,6 @@ class _UserLoginPageState extends State<UserLoginPage> {
 
       if (!mounted) return;
 
-      // Navigate after successful login
       context.goNamed(BsRouteNames.home);
     } catch (e) {
       if (!mounted) return;
@@ -97,7 +95,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
     return 'Unable to log in. Please check your username and password.';
   }
 
-  // Open signup page
+  // Open customer signup page
   void _openSignUp() {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -109,6 +107,11 @@ class _UserLoginPageState extends State<UserLoginPage> {
         ),
       ),
     );
+  }
+
+  // Open merchant registration page
+  void _openMerchantRegistration() {
+    context.pushNamed('merchantRegistration');
   }
 
   // Text field decoration
@@ -191,7 +194,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
 
           const SizedBox(height: 28),
 
-          // Username
+          // Email
           TextFormField(
             controller: _emailController,
             enabled: !_isLoading,
@@ -325,7 +328,7 @@ class _UserLoginPageState extends State<UserLoginPage> {
 
           const SizedBox(height: 24),
 
-          // Signup navigation
+          // Customer signup navigation
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -348,6 +351,46 @@ class _UserLoginPageState extends State<UserLoginPage> {
                 ),
               ),
             ],
+          ),
+
+          // Merchant registration navigation (new)
+          const SizedBox(height: 12),
+
+          const Divider(),
+
+          const SizedBox(height: 12),
+
+          const Text(
+            'Are you a merchant?',
+            style: TextStyle(
+              color: Color(0xFF627D98),
+              fontSize: 15,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: OutlinedButton.icon(
+              onPressed:
+                  _isLoading ? null : _openMerchantRegistration,
+              icon: const Icon(Icons.store_outlined),
+              label: const Text(
+                'Register Your Shop',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: primary,
+                side: const BorderSide(color: primary),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
           ),
         ],
       ),

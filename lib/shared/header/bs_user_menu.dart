@@ -5,11 +5,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Read logged-in user information.
+// Read logged-in customer or merchant information.
 final bsLoggedInUserProvider =
     FutureProvider<Map<String, dynamic>?>((ref) async {
   final prefs = await SharedPreferences.getInstance();
 
+  // Check merchant login first.
+  final merchantJson = prefs.getString('merchant_data');
+
+  if (merchantJson != null && merchantJson.isNotEmpty) {
+    try {
+      final decoded = jsonDecode(merchantJson);
+
+      if (decoded is Map) {
+        return {
+          ...Map<String, dynamic>.from(decoded),
+          'account_type': 'merchant',
+        };
+      }
+    } catch (_) {
+      // Continue to check customer data.
+    }
+  }
+
+  // Check customer login.
   final customerJson = prefs.getString('customer_data');
 
   if (customerJson == null || customerJson.isEmpty) {
@@ -20,7 +39,10 @@ final bsLoggedInUserProvider =
     final decoded = jsonDecode(customerJson);
 
     if (decoded is Map) {
-      return Map<String, dynamic>.from(decoded);
+      return {
+        ...Map<String, dynamic>.from(decoded),
+        'account_type': 'customer',
+      };
     }
 
     return null;
@@ -54,10 +76,10 @@ class BsUserMenu extends ConsumerWidget {
         }
 
         final name = _getValue(
-        user,
-      ['full_name'],
-       'User',
-      );
+          user,
+          ['full_name', 'name', 'username'],
+          'User',
+        );
 
         final email = _getValue(
           user,
@@ -71,7 +93,18 @@ class BsUserMenu extends ConsumerWidget {
           'User',
         );
 
-        // Get first letter of logged-in user's name.
+        final accountType = _getValue(
+          user,
+          ['account_type'],
+          'customer',
+        );
+
+        final shopName = _getValue(
+          user,
+          ['shop_name', 'shopName'],
+          '',
+        );
+
         final String firstLetter = name.trim().isNotEmpty
             ? name.trim()[0].toUpperCase()
             : 'U';
@@ -101,7 +134,6 @@ class BsUserMenu extends ConsumerWidget {
           },
 
           itemBuilder: (context) => [
-            // USER INFORMATION
             PopupMenuItem<String>(
               enabled: false,
               child: SizedBox(
@@ -113,16 +145,30 @@ class BsUserMenu extends ConsumerWidget {
                       name,
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
+
                     const SizedBox(height: 5),
+
                     Text(
                       email,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+
                     const SizedBox(height: 4),
+
                     Text(
                       'Role: $role',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+
+                    // Show shop name only for merchant accounts.
+                    if (accountType == 'merchant' &&
+                        shopName.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Shop: $shopName',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -130,7 +176,6 @@ class BsUserMenu extends ConsumerWidget {
 
             const PopupMenuDivider(),
 
-            // PROFILE
             const PopupMenuItem<String>(
               value: 'Profile',
               child: Row(
@@ -142,7 +187,6 @@ class BsUserMenu extends ConsumerWidget {
               ),
             ),
 
-            // CHANGE PASSWORD
             const PopupMenuItem<String>(
               value: 'Change Password',
               child: Row(
@@ -154,7 +198,6 @@ class BsUserMenu extends ConsumerWidget {
               ),
             ),
 
-            // PREFERENCES
             const PopupMenuItem<String>(
               value: 'Preferences',
               child: Row(
@@ -168,7 +211,6 @@ class BsUserMenu extends ConsumerWidget {
 
             const PopupMenuDivider(),
 
-            // SIGN OUT
             const PopupMenuItem<String>(
               value: 'Sign Out',
               child: Row(
@@ -188,13 +230,11 @@ class BsUserMenu extends ConsumerWidget {
             ),
           ],
 
-          // MENU BUTTON
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // USER NAME FIRST LETTER LOGO
                 CircleAvatar(
                   radius: 15,
                   backgroundColor: const Color(0xFF0D6EFD),
@@ -230,6 +270,7 @@ class BsUserMenu extends ConsumerWidget {
     );
   }
 
+  // Get a value from the available JSON keys.
   String _getValue(
     Map<String, dynamic> user,
     List<String> keys,
@@ -246,7 +287,7 @@ class BsUserMenu extends ConsumerWidget {
     return defaultValue;
   }
 
-  // GUEST MENU
+  // Guest menu.
   Widget _buildGuestMenu() {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 8),
@@ -272,7 +313,7 @@ class BsUserMenu extends ConsumerWidget {
     );
   }
 
-  // SIGN OUT
+  // Sign out customer or merchant.
   Future<void> _signOut(
     BuildContext context,
     WidgetRef ref,
@@ -312,9 +353,15 @@ class BsUserMenu extends ConsumerWidget {
 
     final prefs = await SharedPreferences.getInstance();
 
+    // Clear customer session.
     await prefs.remove('customer_auth_token');
     await prefs.remove('customer_data');
 
+    // Clear merchant session.
+    await prefs.remove('merchant_auth_token');
+    await prefs.remove('merchant_data');
+
+    // Refresh the user menu.
     ref.invalidate(bsLoggedInUserProvider);
 
     if (!context.mounted) {

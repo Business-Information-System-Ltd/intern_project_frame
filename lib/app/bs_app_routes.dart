@@ -1,125 +1,3 @@
-// /*
-// ===============================================================================
-//  BizSoft Frontend Framework
-// ===============================================================================
-
-//  File Name    : bs_app_routes.dart
-//  Purpose      : go_router setup with BizSoft ERP shell integration.
-//  Company      : BizSoft Systems
-//  Created By   : BizSoft Frontend Framework Team
-
-//  Notes        :
-//  - This is a common framework widget or source file.
-//  - Do not add FAR, HR, Partner, or module-specific business logic here unless this file is inside a module folder.
-//  - Use Theme.of(context) to support future theme changes where UI styling is needed.
-//  - Business screens should use BizSoft reusable widgets instead of raw Flutter widgets.
-
-// ===============================================================================
-// */
-// import 'package:flutter/material.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'package:go_router/go_router.dart';
-// import '../modules/settings/settings_profile_page.dart';
-// import '../modules/settings/settings_system_page.dart';
-// import '../sample/sample_home_page.dart';
-// import '../sample/material_widgets_gallery_page.dart';
-// import '../sample/sample_lookup_page.dart';
-// import '../sample/sample_master_form_page.dart';
-// import '../sample/sample_master_list_page.dart';
-// import '../sample/sample_report_page.dart';
-// import '../shared/layout/bs_app_shell.dart';
-// import 'bs_route_names.dart';
-
-// import '../modules/User/presentation/page/login_page.dart';
-// import '../modules/User/data/mapper/user_provider.dart';
-
-// import 'package:bizsoft_frontend_framework/modules/User/presentation/page/user_profile_page.dart';
-// class BsAppRoutes {
-//   const BsAppRoutes._();
-
-//   static GoRouter createRouter() {
-//     return GoRouter(
-//       initialLocation: '/login',
-//       redirect: (context, state) {
-//         // Add authentication redirect here later.
-//         return null;
-//       },
-//       routes: [
-//         GoRoute(
-//   name: 'login',
-//   path: '/login',
-//   builder: (context, state) {
-//     return Consumer(
-//       builder: (context, ref, child) {
-//         final userApi = ref.read(userApiServiceProvider);
-
-//         return UserLoginPage(
-//           onLogin: (username, password) async {
-//             await userApi.login(username, password);
-//           },
-//           onRegister: (details) async {
-//             await userApi.register(details.toJson());
-//           },
-//         );
-//       },
-//     );
-//   },
-// ),
-//         ShellRoute(
-//           builder: (context, state, child) => BsAppShell(child: child),
-//           routes: [
-//             GoRoute(
-//               name: BsRouteNames.home,
-//               path: '/',
-//               builder: (context, state) => const SampleHomePage(),
-//             ),
-//             GoRoute(
-//               name: BsRouteNames.sampleMasterList,
-//               path: '/sample/master-list',
-//               builder: (context, state) => const SampleMasterListPage(),
-//             ),
-//             GoRoute(
-//               name: BsRouteNames.sampleMasterForm,
-//               path: '/sample/master-form',
-//               builder: (context, state) => const SampleMasterFormPage(),
-//             ),
-//             GoRoute(
-//               name: BsRouteNames.sampleLookup,
-//               path: '/sample/lookup',
-//               builder: (context, state) => const SampleLookupPage(),
-//             ),
-//             GoRoute(
-//               name: BsRouteNames.sampleReport,
-//               path: '/sample/report',
-//               builder: (context, state) => const SampleReportPage(),
-//             ),
-//             GoRoute(
-//               name: BsRouteNames.sampleMaterialWidgets,
-//               path: '/sample/material-widgets',
-//               builder: (context, state) => const MaterialWidgetsGalleryPage(),
-//             ),
-
-//             GoRoute(
-//               name: BsRouteNames.settingsProfile,
-//               path: '/settings/profile',
-//               builder: (context, state) => const SettingsProfilePage(),
-//             ),
-
-//             GoRoute(
-//               name: BsRouteNames.settingsSystem,
-//               path: '/settings/system',
-//               builder: (context, state) => const SettingsSystemPage(),
-//             ),
-//           ],
-//         ),
-//       ],
-//       errorBuilder: (context, state) => Scaffold(
-//         body: Center(child: Text(state.error?.toString() ?? 'Page not found')),
-//       ),
-//     );
-//   }
-// }
-
 /*
 ===============================================================================
 BizSoft Frontend Framework
@@ -128,17 +6,31 @@ Purpose   : GoRouter setup with BizSoft ERP shell integration.
 ===============================================================================
 */
 
-import 'package:bizsoft_frontend_framework/modules/products/presentation/page/product_list_page.dart';
+import 'package:bizsoft_frontend_framework/modules/Merchant/presentation/page/merchant_profile_page.dart';
+import 'package:bizsoft_frontend_framework/shared/header/bs_user_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+// User module
 import 'package:bizsoft_frontend_framework/modules/User/presentation/page/login_page.dart';
 import 'package:bizsoft_frontend_framework/modules/User/presentation/page/user_profile_page.dart';
-
 import '../modules/User/data/mapper/user_provider.dart';
+
+// Merchant module
+import 'package:bizsoft_frontend_framework/modules/Merchant/data/service/merchant_api_service.dart';
+import 'package:bizsoft_frontend_framework/modules/Merchant/data/repository/merchant_repository.dart';
+import 'package:bizsoft_frontend_framework/modules/Merchant/presentation/page/merchant_registration_page.dart';
+import 'package:bizsoft_frontend_framework/modules/Merchant/presentation/page/merchant_login_page.dart';
+
+// Product module
+import 'package:bizsoft_frontend_framework/modules/products/presentation/page/product_list_page.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+// Settings
 import '../modules/settings/settings_system_page.dart';
 
+// Sample pages
 import '../sample/sample_home_page.dart';
 import '../sample/material_widgets_gallery_page.dart';
 import '../sample/sample_lookup_page.dart';
@@ -146,6 +38,7 @@ import '../sample/sample_master_form_page.dart';
 import '../sample/sample_master_list_page.dart';
 import '../sample/sample_report_page.dart';
 
+// Application shell
 import '../shared/layout/bs_app_shell.dart';
 
 import 'bs_route_names.dart';
@@ -154,6 +47,16 @@ class BsAppRoutes {
   const BsAppRoutes._();
 
   static GoRouter createRouter() {
+    // Merchant API service
+    final merchantApiService = MerchantApiService(
+      baseUrl: 'http://127.0.0.1:8000/inventory',
+    );
+
+    // Merchant repository
+    final merchantRepository = MerchantRepository(
+      apiService: merchantApiService,
+    );
+
     return GoRouter(
       initialLocation: '/login',
 
@@ -163,7 +66,10 @@ class BsAppRoutes {
       },
 
       routes: [
-        // LOGIN ROUTE
+        // =====================================================
+        // CUSTOMER LOGIN
+        // =====================================================
+
         GoRoute(
           name: 'login',
           path: '/login',
@@ -173,8 +79,8 @@ class BsAppRoutes {
                 final userApi = ref.read(userApiServiceProvider);
 
                 return UserLoginPage(
-                  onLogin: (username, password) async {
-                    await userApi.login(username, password);
+                  onLogin: (email, password) async {
+                    await userApi.login(email, password);
                   },
                   onRegister: (details) async {
                     await userApi.register(details.toJson());
@@ -185,12 +91,104 @@ class BsAppRoutes {
           },
         ),
 
+        // =====================================================
+        // MERCHANT REGISTRATION
+        // =====================================================
+        GoRoute(
+          name: 'merchantRegistration',
+          path: '/merchant/register',
+          builder: (context, state) {
+            return MerchantRegistrationPage(
+              repository: merchantRepository,
+              onRegistrationSuccess: (merchant) {
+                context.goNamed('merchantLogin');
+              },
+            );
+          },
+        ),
+
+        GoRoute(
+          name: 'merchantLogin',
+          path: '/merchant/login',
+          builder: (context, state) {
+            return Consumer(
+              builder: (context, ref, child) {
+                return MerchantLoginPage(
+                  repository: merchantRepository,
+
+                  onLoginSuccess: (merchant) async {
+                    final prefs = await SharedPreferences.getInstance();
+
+                    // Remove old customer session.
+                    await prefs.remove('customer_data');
+                    await prefs.remove('customer_auth_token');
+
+                    // Save merchant information.
+                    final merchantData = {
+                      'user_id': merchant.userId,
+                      'username': merchant.username,
+                      'email': merchant.email,
+                      'full_name': merchant.fullName,
+                      'phone': merchant.phone,
+                      'address': merchant.address,
+                      'role': merchant.role,
+                      'shop_id': merchant.shopId,
+                      'shop_name': merchant.shopName,
+                      'shop_description': merchant.shopDescription,
+                      'shop_phone': merchant.shopPhone,
+                      'shop_address': merchant.shopAddress,
+                      'wallet_phone': merchant.walletPhone,
+                      'shop_status': merchant.shopStatus,
+                    };
+
+                    await prefs.setString(
+                      'merchant_data',
+                      jsonEncode(merchantData),
+                    );
+
+                    // Save merchant token.
+                    debugPrint('MERCHANT TOKEN: ${merchant.token}');
+
+if (merchant.token != null &&
+    merchant.token!.isNotEmpty) {
+  await prefs.setString(
+    'merchant_auth_token',
+    merchant.token!,
+  );
+} else {
+  debugPrint('ERROR: Merchant token is null or empty');
+}
+
+                    // Refresh user menu information.
+                    ref.invalidate(bsLoggedInUserProvider);
+
+                    if (!context.mounted) return;
+
+                    // Navigate to home.
+                    context.goNamed(BsRouteNames.home);
+                  },
+                );
+              },
+            );
+          },
+        ),
+
+        // MERCHANT PROFILE
+        GoRoute(
+          name: 'merchantProfile',
+          path: '/merchant/profile',
+          builder: (context, state) {
+            return MerchantProfilePage(repository: merchantRepository);
+          },
+        ),
+
+        // =====================================================
         // APPLICATION SHELL
+        // =====================================================
         ShellRoute(
           builder: (context, state, child) {
             return BsAppShell(child: child);
           },
-
           routes: [
             // HOME
             GoRoute(
@@ -264,6 +262,7 @@ class BsAppRoutes {
               },
             ),
 
+            // PRODUCT LIST
             GoRoute(
               name: BsRouteNames.productList,
               path: '/products',
