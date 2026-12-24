@@ -8,6 +8,10 @@ class ProductDto {
     required this.price,
     required this.availableQuantity,
     this.productImg,
+    this.shopId,
+    this.description,
+    this.model,
+    this.warranty,
   });
 
   final int id;
@@ -19,6 +23,12 @@ class ProductDto {
   final double availableQuantity;
   final String? productImg;
 
+  // Product Detail Fields
+  final int? shopId;
+  final String? description;
+  final String? model;
+  final String? warranty;
+
   factory ProductDto.fromJson(Map<String, dynamic> json) {
     return ProductDto(
       id: json['id'] as int,
@@ -29,6 +39,13 @@ class ProductDto {
       price: json['price'].toString(),
       availableQuantity: double.parse(json['available_quantity'].toString()),
       productImg: json['product_img']?.toString(),
+
+      shopId: json['shop_id'] == null
+          ? null
+          : int.parse(json['shop_id'].toString()),
+      description: json['description']?.toString(),
+      model: json['model']?.toString(),
+      warranty: json['warranty']?.toString(),
     );
   }
 }

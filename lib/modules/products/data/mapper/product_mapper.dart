@@ -12,6 +12,12 @@ class ProductMapper {
       price: dto.price,
       availableQuantity: dto.availableQuantity,
       imageUrl: dto.productImg,
+
+      // Product Detail Fields
+      shopId: dto.shopId,
+      description: dto.description,
+      model: dto.model,
+      warranty: dto.warranty,
     );
   }
 }

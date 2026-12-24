@@ -1,3 +1,4 @@
+import 'package:bizsoft_frontend_framework/modules/products/presentation/page/product_detail_page.dart';
 import 'package:bizsoft_frontend_framework/modules/products/presentation/widget/product_card.dart';
 import 'package:bizsoft_frontend_framework/modules/products/presentation/widget/product_filter.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +11,7 @@ import '../provider/product_provider.dart';
 class ProductListPage extends ConsumerStatefulWidget {
   const ProductListPage({super.key, this.onAddToCart});
 
-  final ValueChanged<Product>? onAddToCart;
+  final Future<void> Function(Product, int)? onAddToCart;
 
   @override
   ConsumerState<ProductListPage> createState() => _ProductListPageState();
@@ -147,11 +148,27 @@ class _ProductListPageState extends ConsumerState<ProductListPage> {
                         itemBuilder: (context, index) {
                           final product = filteredProducts[index];
 
+                          // return ProductCard(
+                          //   product: product,
+                          //   onAddToCart: widget.onAddToCart == null
+                          //       ? null
+                          //       : () => widget.onAddToCart!(product),
+                          // );
+
                           return ProductCard(
                             product: product,
-                            onAddToCart: widget.onAddToCart == null
-                                ? null
-                                : () => widget.onAddToCart!(product),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ProductDetailPage(
+                                    product: product,
+                                    allProducts: products,
+                                    onAddToCart: widget.onAddToCart,
+                                  ),
+                                ),
+                              );
+                            },
                           );
                         },
                       ),

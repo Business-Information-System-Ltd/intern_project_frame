@@ -8,6 +8,10 @@ class Product {
     required this.price,
     required this.availableQuantity,
     this.imageUrl,
+    this.shopId,
+    this.description,
+    this.model,
+    this.warranty,
   });
 
   final int id;
@@ -18,6 +22,12 @@ class Product {
   final String price;
   final double availableQuantity;
   final String? imageUrl;
+
+  // Product Detail Fields
+  final int? shopId;
+  final String? description;
+  final String? model;
+  final String? warranty;
 
   bool get isInStock => availableQuantity > 0;
 }
